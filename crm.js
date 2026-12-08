@@ -325,6 +325,85 @@ function _setMarcaSelect(el, marca){
   el.value = mu;
 }
 
+// ── Catálogo de vehículos (marcas → modelos sugeridos, mercado Ecuador) ──
+// Alimenta el <select> de marca y el <datalist> de modelo del cotizador y de
+// "nueva cotización". El modelo sigue siendo texto libre: el ejecutivo puede
+// elegir una sugerencia o escribir el trim completo (ej. "TIGGO 7 PRO AC 1.5 5P").
+const CATALOGO_VEHICULOS = {
+  "AUDI": ["A3", "A4", "A5", "Q2", "Q3", "Q5", "Q7", "Q8"],
+  "BAIC": ["BJ40", "Beijing X7", "U5 Plus", "X35", "X55", "X7"],
+  "BMW": ["Serie 1", "Serie 2", "Serie 3", "Serie 5", "X1", "X2", "X3", "X4", "X5", "X6", "X7"],
+  "BYD": ["Atto 3", "Dolphin", "Dolphin Mini", "Han", "King", "Qin Plus", "Seagull", "Seal", "Shark", "Song Plus", "Song Pro", "Tang", "Yuan Plus", "Yuan Pro"],
+  "CHANGAN": ["Alsvin", "Benni", "CS15", "CS35 Plus", "CS55 Plus", "CS75 Plus", "CS85", "Deepal S07", "Eado", "Hunter", "Kaicene F70", "Lamore", "Star", "Uni-K", "Uni-T", "Uni-V"],
+  "CHERY": ["Arrizo 5", "Arrizo 6", "Arrizo 8", "Fulwin", "Jaecoo 7", "Omoda 5", "QQ", "Tiggo 2", "Tiggo 2 Pro", "Tiggo 2 Pro Max", "Tiggo 3", "Tiggo 4", "Tiggo 4 Pro", "Tiggo 5x", "Tiggo 7", "Tiggo 7 Pro", "Tiggo 7 Pro Max", "Tiggo 8", "Tiggo 8 Pro", "Tiggo 8 Pro Max"],
+  "CHEVROLET": ["Aveo", "Aveo (usado)", "Aveo Family", "Beat", "Blazer", "Blazer RS EV", "Captiva", "Cavalier", "Colorado", "Cruze", "D-Max", "Equinox", "Groove", "Luv D-Max", "Montana", "N300", "N400", "Onix", "Onix RS", "Onix Turbo", "Optra", "Sail", "Sail (usado)", "Silverado", "Sonic", "Spark", "Spark (usado)", "Spark EUV", "Spark GT", "Suburban", "Tahoe", "Tracker", "Trailblazer", "Traverse"],
+  "CITROEN": ["Berlingo", "C3", "C3 Aircross", "C4 Cactus"],
+  "DFSK": ["C31", "C32", "C35", "Fengon 500", "Fengon 580", "Glory 500", "Glory 580", "Glory iAuto", "K01"],
+  "DONGFENG": ["AX7", "Box", "Captain T", "Glory 500", "Glory 580", "H30", "Nano Box", "Rich 6", "S50", "Shine Max", "T5 Evo"],
+  "FIAT": ["Argo", "Cronos", "Ducato", "Fastback", "Mobi", "Pulse", "Strada", "Toro"],
+  "FORD": ["Bronco", "Bronco Sport", "EcoSport", "Edge", "Escape", "Everest", "Expedition", "Explorer", "F-150", "Fiesta", "Figo", "Focus", "Kuga", "Maverick", "Ranger", "Territory", "Transit"],
+  "FOTON": ["Aumark", "Gratour", "Sauvana", "Terracota", "Toplander", "Tunland", "View"],
+  "GREAT WALL": ["Haval Dargo", "Haval H2", "Haval H6", "Haval Jolion", "Ora 03", "Poer", "Steed", "Tank 300", "Tank 500", "Voleex", "Wingle 5", "Wingle 7"],
+  "HONDA": ["Accord", "BR-V", "CR-V", "City", "Civic", "Fit", "HR-V", "Pilot", "WR-V", "ZR-V"],
+  "HYUNDAI": ["Accent", "Creta", "Elantra", "Grand Creta", "Grand i10", "H1", "HB20", "Kona", "Palisade", "Porter", "Santa Fe", "Sonata", "Stargazer", "Staria", "Tucson", "Venue", "Verna", "i10", "i20"],
+  "JAC": ["E-JS1", "E10X", "E30X", "E40X", "Frison", "J2", "J3", "J4", "J5", "J7", "JS2", "JS3", "JS4", "JS6", "JS8", "S2", "S3", "S4", "S7", "Sunray", "T6", "T8", "T8 Pro", "T9", "X200"],
+  "JEEP": ["Avenger", "Cherokee", "Commander", "Compass", "Gladiator", "Grand Cherokee", "Renegade", "Wrangler"],
+  "JETOUR": ["Dashing", "T2", "X70", "X70 Plus", "X90", "X90 Plus"],
+  "JMC": ["Carrying", "Carrying Plus", "Grand Avenue", "Vigus"],
+  "KIA": ["Carens", "Carnival", "Cerato", "EV5", "EV6", "Forte", "K3", "K5", "Morning", "Niro", "Pegas", "Picanto", "Rio", "Rio (usado)", "Rio X-Line", "Seltos", "Soluto", "Sonet", "Sorento", "Soul", "Sportage", "Stonic", "Stonic"],
+  "MAZDA": ["BT-50", "CX-3", "CX-30", "CX-5", "CX-50", "CX-60", "CX-9", "CX-90", "MX-5", "Mazda 2", "Mazda 3", "Mazda 6"],
+  "MERCEDES-BENZ": ["Clase A", "Clase C", "Clase E", "GLA", "GLB", "GLC", "GLE", "GLS", "Sprinter"],
+  "MG": ["HS", "MG3", "MG5", "One", "RX5", "ZS"],
+  "MITSUBISHI": ["ASX", "Attrage", "Eclipse Cross", "L200", "Lancer", "Mirage", "Montero", "Montero (usado)", "Montero Sport", "Outlander", "Triton", "Xpander", "Xpander Cross"],
+  "NISSAN": ["Almera", "Frontier", "Juke", "Kicks", "Leaf", "Magnite", "March", "Murano", "NP300", "Navara", "Pathfinder", "Patrol", "Qashqai", "Sentra", "Sentra (usado)", "Versa", "X-Trail"],
+  "PEUGEOT": ["2008", "208", "3008", "301", "5008", "Landtrek", "Partner"],
+  "RENAULT": ["Alaskan", "Captur", "Clio", "Duster", "Kangoo", "Kardian", "Koleos", "Kwid", "Logan", "Megane", "Oroch", "Sandero", "Stepway", "Symbol"],
+  "SHINERAY": ["SWM G01"],
+  "SUBARU": ["Crosstrek", "Forester", "Impreza", "Legacy", "Outback", "WRX", "XV"],
+  "SUZUKI": ["APV", "Alto", "Baleno", "Celerio", "Ciaz", "Dzire", "Ertiga", "Fronx", "Grand Vitara", "Ignis", "Jimny", "S-Cross", "Swift", "Vitara", "XL7"],
+  "TOYOTA": ["4Runner", "Aygo", "C-HR", "Camry", "Corolla", "Corolla Cross", "Fortuner", "Hiace", "Highlander", "Hilux", "Land Cruiser", "Land Cruiser Prado", "Prius", "RAV4", "Raize", "Rush", "Yaris", "Yaris Cross"],
+  "VOLKSWAGEN": ["Amarok", "Gol", "Golf", "Jetta", "Nivus", "Passat", "Polo", "Saveiro", "T-Cross", "Taos", "Teramont", "Tiguan", "Vento", "Virtus"],
+  "VOLVO": ["S60", "S90", "XC40", "XC60", "XC90"],
+};
+
+// Llena un <select> de marca desde el catálogo (deja OTRO al final, conserva selección)
+function _poblarMarcasSelect(sel){
+  if(!sel) return;
+  const prev = sel.value;
+  sel.innerHTML = '';
+  Object.keys(CATALOGO_VEHICULOS).forEach(m => {
+    const o = document.createElement('option'); o.value = m; o.textContent = m; sel.appendChild(o);
+  });
+  const otro = document.createElement('option'); otro.value = 'OTRO'; otro.textContent = 'OTRO'; sel.appendChild(otro);
+  if(prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
+}
+
+// Llena el <datalist> de modelo con las sugerencias de la marca indicada
+function _poblarModelosDatalist(marca, dl){
+  if(!dl) return;
+  dl.innerHTML = '';
+  const ms = CATALOGO_VEHICULOS[(marca||'').toUpperCase().trim()] || [];
+  ms.forEach(mod => { const o = document.createElement('option'); o.value = mod; dl.appendChild(o); });
+}
+
+// Enlaza un <select> de marca con el <datalist> del input de modelo
+function _enlazarMarcaModelo(marcaSelId, modeloListId){
+  const sel = document.getElementById(marcaSelId), dl = document.getElementById(modeloListId);
+  if(!sel || !dl) return;
+  _poblarModelosDatalist(sel.value, dl);
+  sel.addEventListener('change', () => _poblarModelosDatalist(sel.value, dl));
+}
+
+// Inicializa marca/modelo en el cotizador y en "nueva cotización"
+function _initCatalogoVehiculos(){
+  _poblarMarcasSelect(document.getElementById('cot-marca'));
+  _poblarMarcasSelect(document.getElementById('nc-marca'));
+  _enlazarMarcaModelo('cot-marca', 'cot-modelo-list');
+  _enlazarMarcaModelo('nc-marca',  'nc-modelo-list');
+}
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _initCatalogoVehiculos);
+else _initCatalogoVehiculos();
+
 // Lee la tasa del input de la tarjeta (si ejecutivo la modificó);
 // si no, usa tasas V2 considerando región y tipo de póliza del cotizador
 function _getTasaFromCard(name){
@@ -1675,6 +1754,7 @@ function prefillCotizador(c){
 
   // — Datos del vehículo —
   _setMarcaSelect(document.getElementById('cot-marca'), c.marca);
+  _poblarModelosDatalist(document.getElementById('cot-marca')?.value, document.getElementById('cot-modelo-list'));
   document.getElementById('cot-anio').value=c.anio||(new Date().getFullYear());
   document.getElementById('cot-modelo').value=c.modelo||'';
   document.getElementById('cot-placa').value=c.placa||'';
@@ -4328,6 +4408,7 @@ function nuevaVersionCotiz(id){
     const marcaV = original.marca || (original.vehiculo||'').split(' ')[0] || '';
     const modeloV = original.modelo || (()=>{ const p=(original.vehiculo||'').split(' ').filter(x=>!/^\d{4}$/.test(x)); return p.slice(1).join(' '); })();
     _setMarcaSelect(document.getElementById('cot-marca'), marcaV);
+    _poblarModelosDatalist(document.getElementById('cot-marca')?.value, document.getElementById('cot-modelo-list'));
     const moEl=document.getElementById('cot-modelo'); if(moEl) moEl.value=modeloV;
     const aEl=document.getElementById('cot-anio');    if(aEl) aEl.value=anioV;
     const vaEl=document.getElementById('cot-va');     if(vaEl) vaEl.value=original.va||'';
@@ -4374,6 +4455,7 @@ function editarCotizacion(id){
     const marcaV = original.marca || (original.vehiculo||'').split(' ')[0] || '';
     const modeloV = original.modelo || (()=>{ const p=(original.vehiculo||'').split(' ').filter(x=>!/^\d{4}$/.test(x)); return p.slice(1).join(' '); })();
     _setMarcaSelect(document.getElementById('cot-marca'), marcaV);
+    _poblarModelosDatalist(document.getElementById('cot-marca')?.value, document.getElementById('cot-modelo-list'));
     const moEl=document.getElementById('cot-modelo'); if(moEl) moEl.value=modeloV;
     const aEl=document.getElementById('cot-anio');    if(aEl) aEl.value=anioV;
     const vaEl=document.getElementById('cot-va');     if(vaEl) vaEl.value=original.va||'';
